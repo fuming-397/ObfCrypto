@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- project_FE -->
+<!-- 福明的加密工具 -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加密/解密工具</title>
+    <!-- 引入 Font Awesome 6 Free -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #24292E;
+            color: #E1E4E8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container label,
+        .button_group button,
+        .sidebar_header h3,
+        .delete_all_btn{
+            user-select: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input_section, .output_section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .container_title{
+            width: 100%;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-flow: row nowrap;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #E1E4E8;
+            user-select: none;
+        }
+        .container_title2{
+            width: 100%;
+            padding: 0px 14px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #E1E4E8;
+            user-select: none;
+        }
+
+        label {
+            font-size: 14px;
+            color: #9DA7B3;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            background-color: #1F2428;
+            border: 1px solid #444D56;
+            border-radius: 6px;
+            padding: 12px;
+            color: #E1E4E8;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #58A6FF;
+        }
+
+        .control_section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .obfuscate_group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 150px;
+            max-width: 200px;
+        }
+
+        #obfuscate_code {
+            width: 100%;
+            padding: 10px 28px;
+            padding-right: 14px;
+            background-color: #1F2428;
+            border: 1px solid #444D56;
+            border-radius: 6px;
+            color: #E1E4E8;
+            font-size: 14px;
+            outline: none;
+            text-align: center;
+            /* 字间距 */
+            letter-spacing: 14px;
+        }
+
+        #obfuscate_code:focus {
+            border-color: #58A6FF;
+        }
+
+        .button_group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+
+        #encrypt_btn {
+            background-color: #238636;
+            color: #FFFFFF;
+        }
+
+        #encrypt_btn:hover {
+            background-color: #2EA043;
+        }
+
+        #decrypt_btn {
+            background-color: #58A6FF;
+            color: #FFFFFF;
+        }
+
+        #decrypt_btn:hover {
+            background-color: #79C0FF;
+        }
+
+        #history_btn {
+            background-color: #6E7681;
+            color: #FFFFFF;
+        }
+
+        #history_btn:hover {
+            background-color: #8B949E;
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background-color: #1F2428;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.5);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar_header {
+            padding: 20px;
+            border-bottom: 1px solid #444D56;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .sidebar_header h3 {
+            font-size: 18px;
+            flex: 1;
+        }
+
+        .delete_all_btn {
+            background-color: #DA3633;
+            color: #FFFFFF;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .delete_all_btn:hover {
+            background-color: #F85149;
+        }
+
+        .close_sidebar {
+            background: none;
+            color: #9DA7B3;
+            padding: 5px;
+        }
+
+        .close_sidebar:hover {
+            color: #E1E4E8;
+        }
+
+        .sidebar_content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .history_item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #30363D;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history_item:hover {
+            background-color: #24292E;
+        }
+
+        .history_item_content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .history_item_title {
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .history_item_time {
+            font-size: 12px;
+            color: #6E7681;
+        }
+
+        .delete_item_btn {
+            background: none;
+            color: #F85149;
+            padding: 5px;
+            opacity: 0.7;
+        }
+
+        .delete_item_btn:hover {
+            opacity: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .control_section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .obfuscate_group {
+                max-width: 100%;
+            }
+
+            .button_group {
+                justify-content: stretch;
+            }
+
+            .button_group button {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            textarea {
+                min-height: 120px;
+            }
+
+            .button_group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="container_title"><i class="fa-solid fa-gears"></i>字符加密/解密工具</div>
+        <div class="container_title2">本工具基于自定义6位数字混淆码实现文本的可逆加密与解密，加密结果以Base64格式呈现，便于传输和存储。</div>
+        <div class="input_section">
+            <label for="plaintext"><i class="fas fa-keyboard"></i> 明文</label>
+            <textarea id="plaintext" placeholder="请输入要加密的文本..."></textarea>
+        </div>
+        <div class="control_section">
+            <div class="obfuscate_group">
+                <label for="obfuscate_code"><i class="fas fa-key"></i> 混淆码 (6位数字)</label>
+                <input type="text" id="obfuscate_code" maxlength="6" placeholder="000000">
+            </div>
+            <div class="button_group">
+                <button id="encrypt_btn"><i class="fas fa-lock"></i> 加密</button>
+                <button id="decrypt_btn"><i class="fas fa-unlock"></i> 解密</button>
+                <button id="history_btn"><i class="fas fa-history"></i> 历史记录</button>
+            </div>
+        </div>
+        <div class="output_section">
+            <label for="ciphertext"><i class="fas fa-shield-alt"></i> 密文</label>
+            <textarea id="ciphertext" placeholder="加密后的文本将显示在这里..."></textarea>
+        </div>
+        <div class="author">
+            <div style="font-size: 14px;color: #828282;user-select: none;">©<script>document.write(new Date().getFullYear());</script>&nbsp;福明&nbsp;开发制作 | <a href="https://github.com/fuming-397" target="_blank" style="color: #828282;text-decoration: none;"><i class="fa-brands fa-github"></i> fuming-397</a> | E-mail:tangkf10100@outlook.com</div>
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar_header">
+            <h3><i class="fas fa-history"></i> 历史记录</h3>
+            <button id="delete_all_btn" class="delete_all_btn"><i class="fas fa-trash"></i> 删除全部</button>
+            <button id="close_sidebar" class="close_sidebar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar_content" id="history-list">
+            <!-- 历史记录项将在这里动态生成 -->
+        </div>
+    </div>
+    <!-- 遮罩层 -->
+    <div id="overlay" class="overlay"></div>
+
+    <script>
+        // 将字符串转换为UTF-8编码的字节一维数组
+        function stringToUtf8Array(str) {
+            if (typeof str !== 'string') {
+                return false;
+            }
+            let encoder = new TextEncoder();
+            let uint8Array = encoder.encode(str);
+            let utf8Array = Array.from(uint8Array);
+            return utf8Array;
+        }
+        // 将UTF-8编码的字节数组转换为对应的字符串
+        function utf8ArrayToString(utf8Array) {
+            if (!Array.isArray(utf8Array)) {
+                return false;
+            }
+            let isValid = utf8Array.every(byte => {
+                return Number.isInteger(byte) && byte >= 0 && byte <= 255;
+            });
+            if (!isValid) {
+                throw new Error('数组元素必须是0-255之间的整数（UTF-8有效字节）');
+            }
+            let uint8Array = new Uint8Array(utf8Array);
+            let decoder = new TextDecoder('utf-8');
+            let str = decoder.decode(uint8Array);
+            return str;
+        }
+        // 加密函数
+        function encryptTool(codeArr, obfCode) {
+            // 校验参数类型
+            if (!Array.isArray(codeArr)) {
+                return false;
+            }
+            obfCode = obfCode.toString();
+            if ((!/^\d{6}$/.test(obfCode)) && obfCode.length > 6) {
+                obfCode = '000000';
+            }
+            const digits = obfCode.toString().padStart(6, '0').split('').map(Number);
+            const key1 = (digits[0] * 100 + digits[1] * 10 + digits[2]) % 256;
+            const key2 = (digits[3] * 100 + digits[4] * 10 + digits[5]) % 256;
+            const key3 = digits.reduce((sum, d) => sum + d, 0) % 256;
+            const key4 = (digits[0] * digits[5] + digits[1] * digits[4] + digits[2] * digits[3]) % 256;
+            return codeArr.map(byte => {
+                let res = byte;
+                res = (res + key1) % 256;
+                res ^= key2;
+                const n = key3 % 8;
+                res = ((res << n) | (res >> (8 - n))) & 0xff;
+                res = (res + key4) % 256;
+                res ^= key3;
+                return res;
+            });
+        }
+        // 解密函数
+        function decryptTool(codeArr, obfCode) {
+            // 校验参数类型
+            if (!Array.isArray(codeArr)) {
+                return false;
+            }
+            obfCode = obfCode.toString();
+            if ((!/^\d{6}$/.test(obfCode)) && obfCode.length > 6) {
+                obfCode = '000000';
+            }
+            const digits = obfCode.toString().padStart(6, '0').split('').map(Number);
+            const key1 = (digits[0] * 100 + digits[1] * 10 + digits[2]) % 256;
+            const key2 = (digits[3] * 100 + digits[4] * 10 + digits[5]) % 256;
+            const key3 = digits.reduce((sum, d) => sum + d, 0) % 256;
+            const key4 = (digits[0] * digits[5] + digits[1] * digits[4] + digits[2] * digits[3]) % 256;
+            return codeArr.map(encryptedByte => {
+                let res = encryptedByte;
+                res ^= key3;
+                res = (res - key4 + 256) % 256;
+                const n = key3 % 8;
+                res = ((res << (8 - n)) | (res >> n)) & 0xff;
+                res ^= key2;
+                res = (res - key1 + 256) % 256;
+                return res;
+            });
+        }
+        // 辅助函数：Base64 与 Uint8Array 互转
+        function uint8ArrayToBase64(uint8Array) {
+            let binary = '';
+            uint8Array.forEach(byte => binary += String.fromCharCode(byte));
+            return btoa(binary);
+        }
+        function base64ToUint8Array(base64) {
+            let binary = atob(base64);
+            let uint8Array = new Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                uint8Array[i] = binary.charCodeAt(i);
+            }
+            return uint8Array;
+        }
+        const plaintext = document.querySelector('#plaintext');
+        const ciphertext = document.querySelector('#ciphertext');
+        const obfuscate_code = document.querySelector('#obfuscate_code');
+        // 加密逻辑
+        function encrypt(){
+            let text1 = plaintext.value;
+            let text2 = obfuscate_code.value;
+            if (text1=='') {
+                return alert('请输入明文！');
+            }
+            let result1 = stringToUtf8Array(text1);
+            if (result1 === false) return alert('加密出现错误！');
+            let result2 = encryptTool(result1,text2);
+            if (result2 === false) return alert('加密出现错误！');
+            let result3 = uint8ArrayToBase64(result2);
+            if (result3 === false) return alert('加密出现错误！');
+            ciphertext.value = result3;
+            saveToHistory('encrypt', plaintext.value, ciphertext.value);
+            return result3;
+        }
+        // 解密逻辑
+        function decrypt(){
+            let text1 = ciphertext.value;
+            let text2 = obfuscate_code.value;
+            if (text1=='') {
+                return alert('请输入密文！');
+            }
+            let result1 = base64ToUint8Array(text1);
+            if (result1 === false) return alert('解密出现错误！');
+            let result2 = decryptTool(result1,text2);
+            if (result2 === false) return alert('解密出现错误！');
+            let result3 = utf8ArrayToString(result2);
+            if (result3 === false) return alert('解密出现错误！');
+            plaintext.value = result3;
+            saveToHistory('decrypt', plaintext.value, ciphertext.value);
+            return result2;
+        }
+        // 历史记录管理
+        const HISTORY_KEY = 'cryptoHistory';
+        function saveToHistory(type, plaintext, ciphertext) {
+            let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            history.unshift({
+                id: Date.now(),
+                type,
+                plaintext,
+                ciphertext,
+                timestamp: new Date().toLocaleString()
+            });
+            // 限制最多50条
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            list.innerHTML = '';
+            if (history.length === 0) {
+                list.innerHTML = '<div style="padding:20px;text-align:center;color:#6E7681;">暂无历史记录</div>';
+                return;
+            }
+            history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history_item';
+                const title = (item.plaintext || item.ciphertext).slice(0, 15) + '...';
+                div.innerHTML = `
+                    <div class="history_item_content">
+                        <div class="history_item_title">${escapeHtml(title)}</div>
+                        <div class="history_item_time">${item.timestamp}</div>
+                    </div>
+                    <button class="delete_item_btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                `;
+
+                div.querySelector('.history_item_content').onclick = () => {
+                    document.getElementById('plaintext').value = item.plaintext;
+                    document.getElementById('ciphertext').value = item.ciphertext;
+                    closeSidebar();
+                };
+
+                div.querySelector('.delete_item_btn').onclick = (e) => {
+                    e.stopPropagation();
+                    deleteHistoryItem(item.id);
+                };
+
+                list.appendChild(div);
+            });
+        }
+        function deleteHistoryItem(id) {
+            let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            history = history.filter(i => i.id !== id);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            renderHistory();
+        }
+        // 连续点击3次删除全部
+        let deleteAllCount = 0;
+        let deleteAllTimer = null;
+        function setupDeleteAllBtn() {
+            const btn = document.getElementById('delete_all_btn');
+            btn.onclick = () => {
+                deleteAllCount++;
+                if (deleteAllCount === 1) {
+                    btn.textContent = '再点2次确认';
+                    deleteAllTimer = setTimeout(() => {
+                        deleteAllCount = 0;
+                        btn.textContent = '删除全部';
+                    }, 2000);
+                } else if (deleteAllCount === 2) {
+                    btn.textContent = '再点1次删除';
+                } else if (deleteAllCount === 3) {
+                    clearTimeout(deleteAllTimer);
+                    localStorage.removeItem(HISTORY_KEY);
+                    renderHistory();
+                    deleteAllCount = 0;
+                    btn.textContent = '删除全部';
+                    alert('已清空全部历史记录');
+                }
+            };
+        }
+        // 侧边栏控制
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+            renderHistory();
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        // 初始化事件绑定
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('#encrypt_btn').addEventListener('click',encrypt);
+            document.querySelector('#decrypt_btn').addEventListener('click',decrypt);
+            document.querySelector('#history_btn').addEventListener('click',openSidebar);
+            document.querySelector('#close_sidebar').addEventListener('click',closeSidebar);
+            document.querySelector('#overlay').addEventListener('click',closeSidebar);
+            setupDeleteAllBtn();
+        });
+    </script>
+</body>
+
+</html>
